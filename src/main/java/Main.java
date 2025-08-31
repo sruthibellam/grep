@@ -30,6 +30,10 @@ public class Main {
     }
     else if (pattern.startsWith("[") && pattern.endsWith("]")) {
       String subString = pattern.substring(1, pattern.length() - 1);
+      if(subString.startsWith("^")){
+        String negatedSubString = subString.substring(1);
+        return inputLine.chars().noneMatch(c -> negatedSubString.indexOf(c) >= 0);
+      }
       return inputLine.chars().anyMatch(c -> subString.indexOf(c) >= 0);
     }
      else {
