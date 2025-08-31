@@ -23,11 +23,14 @@ public class Main {
       return inputLine.contains(pattern);
     }
     else if (pattern.equals("\\d")) {
-      return inputLine.matches(".*\\d.*");
+      return inputLine.chars().anyMatch(Character::isDigit);
     }
     else if(pattern.equals("\\w")){
-      // return inputLine.matches(".*\\w.*");
-      return inputLine.matches(".*[a-zA-Z0-9_].*");
+      return inputLine.chars().anyMatch(x -> Character.isLetterOrDigit(x) || x == '_');
+    }
+    else if (pattern.startsWith("[") && pattern.endsWith("]")) {
+      String subString = pattern.substring(1, pattern.length() - 1);
+      return inputLine.chars().anyMatch(c -> subString.indexOf(c) >= 0);
     }
      else {
       throw new RuntimeException("Unhandled pattern: " + pattern);
