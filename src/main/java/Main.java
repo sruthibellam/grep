@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
@@ -18,26 +19,46 @@ public class Main {
     }
   }
 
-  public static boolean matchPattern(String inputLine, String pattern) {
-    if (pattern.length() == 1) {
-      return inputLine.contains(pattern);
-    }
-    else if (pattern.equals("\\d")) {
-      return inputLine.chars().anyMatch(Character::isDigit);
-    }
-    else if(pattern.equals("\\w")){
-      return inputLine.chars().anyMatch(x -> Character.isLetterOrDigit(x) || x == '_');
-    }
-    else if (pattern.startsWith("[") && pattern.endsWith("]")) {
-      String subString = pattern.substring(1, pattern.length() - 1);
-      if(subString.startsWith("^")){
-        String negatedSubString = subString.substring(1);
-        return inputLine.chars().anyMatch(c -> negatedSubString.indexOf(c) < 0);
+  public static ArrayList<Regex> parsePatten(String pattern){
+    ArrayList<Regex> regexList = new ArrayList<>();
+    for(int i = 0; i < pattern.length(); i++){
+      char currentChar = pattern.charAt(i);
+      if(currentChar == '\\'){
+        if(i + 1 < pattern.length()){
+          char nextChar = pattern.charAt(i + 1);
+          if(nextChar == 'd' || nextChar == 'w'){
+            regexList.add(new Regex("\\" + nextChar));
+            i++;
+          } else {
+            throw new RuntimeException("Invalid escape sequence: \\" + nextChar);
+          }
+        } else {
+          throw new RuntimeException("Pattern ends with a single backslash");
+        }
+      } else if(currentChar == '['){
+        int closingIndex = pattern.indexOf(']', i);
+        if(closingIndex != -1){
+          String charClass = pattern.substring(i, closingIndex + 1);
+          regexList.add(new Regex(charClass));
+          i = closingIndex;
+        } else {
+          throw new RuntimeException("Unclosed character class starting at index " + i);
+        }
+      } else {
+        regexList.add(new Regex(String.valueOf(currentChar)));
       }
-      return inputLine.chars().anyMatch(c -> subString.indexOf(c) >= 0);
+  }
+    return regexList;
+  }
+
+  public static boolean matchPattern(String inputLine, String pattern) {
+    ArrayList<Regex> regexList = parsePatten(pattern);
+    int inpPos = regexList.get(0).matchWithString(inputLine);
+    if(inpPos == -1) return false;
+    for(Regex regex : regexList){
+      if(inpPos == inputLine.length() || !regex.matchWithChar(inputLine.charAt(inpPos))) return false;
+      inpPos++;
     }
-     else {
-      throw new RuntimeException("Unhandled pattern: " + pattern);
-    }
+    return true;
   }
 }
