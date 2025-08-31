@@ -35,12 +35,6 @@ public class Main {
         } else {
           throw new RuntimeException("Pattern ends with a single backslash");
         }
-      } else if(currentChar == '^'){
-        if(i == 0){
-          regexList.add(new Regex("^"));
-        } else {
-          throw new RuntimeException("'^' can only appear at the start of the pattern");
-        }
       } else if(currentChar == '['){
         int closingIndex = pattern.indexOf(']', i);
         if(closingIndex != -1){
@@ -49,6 +43,20 @@ public class Main {
           i = closingIndex;
         } else {
           throw new RuntimeException("Unclosed character class starting at index " + i);
+        }
+      } else if(currentChar == '^'){
+        if(i == 0){
+          regexList.add(new Regex("^"));
+        } else {
+          throw new RuntimeException("'^' can only appear at the start of the pattern");
+        }
+      } else if(currentChar == '$'){
+        if(i == pattern.length() - 1){
+          // We can handle '$' at the end of the pattern if needed
+          // For now, we will ignore it as per the current implementation
+          regexList.add(new Regex("$"));
+        } else {
+          throw new RuntimeException("'$' can only appear at the end of the pattern");
         }
       } else {
         regexList.add(new Regex(String.valueOf(currentChar)));
@@ -67,6 +75,10 @@ public class Main {
     if(inpPos == -1) return false;
     for(Regex regex : regexList){
       if(regex.pattern.equals("^")) continue;
+      if(regex.pattern.equals("$")) {
+        if(inpPos != inputLine.length()) return false;
+        continue;
+      }
       if(inpPos == inputLine.length() || !regex.matchWithChar(inputLine.charAt(inpPos))) return false;
       inpPos++;
     }
