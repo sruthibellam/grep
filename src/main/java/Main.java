@@ -60,6 +60,10 @@ public class Main {
   public static boolean matchPattern(String inputLine, String pattern) {
     ArrayList<Regex> regexList = parsePatten(pattern);
     int inpPos = regexList.get(0).matchWithString(inputLine);
+    System.err.println("inpPos: " + inpPos);
+    for(Regex regex : regexList){
+      System.err.println("Regex: " + regex.pattern);
+    }
     if(inpPos == -1) return false;
     for(Regex regex : regexList){
       if(inpPos == inputLine.length() || !regex.matchWithChar(inputLine.charAt(inpPos))) return false;
