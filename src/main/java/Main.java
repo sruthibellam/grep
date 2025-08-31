@@ -25,6 +25,10 @@ public class Main {
     else if (pattern.equals("\\d")) {
       return inputLine.matches(".*\\d.*");
     }
+    else if(pattern.equals("\\w")){
+      // return inputLine.matches(".*\\w.*");
+      return inputLine.matches(".*[a-zA-Z0-9_].*");
+    }
      else {
       throw new RuntimeException("Unhandled pattern: " + pattern);
     }
