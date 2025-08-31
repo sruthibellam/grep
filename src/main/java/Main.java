@@ -23,7 +23,7 @@ public class Main {
       return inputLine.contains(pattern);
     }
     else if (pattern.equals("\\d")) {
-      return inputLine.contains("0") || inputLine.contains("1") || inputLine.contains("2") || inputLine.contains("3") || inputLine.contains("4") || inputLine.contains("5") || inputLine.contains("6") || inputLine.contains("7") || inputLine.contains("8") || inputLine.contains("9");
+      return inputLine.matches(".*\\d.*");
     }
      else {
       throw new RuntimeException("Unhandled pattern: " + pattern);
