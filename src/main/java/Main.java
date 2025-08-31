@@ -58,7 +58,24 @@ public class Main {
         } else {
           throw new RuntimeException("'$' can only appear at the end of the pattern");
         }
-      } else {
+      // } else if(currentChar == '?*+' ){} 
+      } else if("?*+".indexOf(currentChar) != -1){
+        if(regexList.isEmpty()){
+          throw new RuntimeException("Quantifier " + currentChar + " cannot be the first element in the pattern");
+        }
+        Regex lastRegex = regexList.get(regexList.size() - 1);
+        if(lastRegex.repeat != Regex.RepeatType.EXACTLY_ONE){
+          throw new RuntimeException("Multiple quantifiers applied to the same element");
+        }
+        if(lastRegex.pattern.equals("^") || lastRegex.pattern.equals("$")){
+          throw new RuntimeException("Quantifier " + currentChar + " cannot be applied to " + lastRegex.pattern);
+        }
+        switch (currentChar) {
+          case '?' -> lastRegex.repeat = Regex.RepeatType.ZERO_OR_ONE;
+          case '*' -> lastRegex.repeat = Regex.RepeatType.ZERO_OR_MORE;
+          case '+' -> lastRegex.repeat = Regex.RepeatType.ONE_OR_MORE;
+        }
+      }else {
         regexList.add(new Regex(String.valueOf(currentChar)));
       }
   }
@@ -67,19 +84,20 @@ public class Main {
 
   public static boolean matchPattern(String inputLine, String pattern) {
     ArrayList<Regex> regexList = parsePatten(pattern);
-    int inpPos = regexList.get(0).matchWithString(inputLine);
-    // System.err.println("inpPos: " + inpPos);
-    // for(Regex regex : regexList){
-    //   System.err.println("Regex: " + regex.pattern);
-    // }
+    int inpPos = regexList.get(0).getFirstMatch(inputLine, 0);
     if(inpPos == -1) return false;
     for(Regex regex : regexList){
       if(regex.pattern.equals("^")) continue;
       if(regex.pattern.equals("$")) {
         return inpPos == inputLine.length();
       }
-      if(inpPos == inputLine.length() || !regex.matchWithChar(inputLine.charAt(inpPos))) return false;
-      inpPos++;
+      // if(inpPos == inputLine.length() || !regex.matchWithChar(inputLine.charAt(inpPos))) return false;
+      if(inpPos > inputLine.length()) return false;
+      if(inpPos == inputLine.length() && regex.repeat == Regex.RepeatType.EXACTLY_ONE) return false;
+      if(inpPos == inputLine.length() && regex.repeat == Regex.RepeatType.ONE_OR_MORE) return false;
+      int matchLength = regex.getMatchLength(inputLine, inpPos);
+      if(matchLength == -1) return false;
+      inpPos += matchLength;
     }
     return true;
   }
