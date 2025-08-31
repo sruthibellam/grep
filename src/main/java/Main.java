@@ -76,8 +76,7 @@ public class Main {
     for(Regex regex : regexList){
       if(regex.pattern.equals("^")) continue;
       if(regex.pattern.equals("$")) {
-        if(inpPos != inputLine.length()) return false;
-        return true;
+        return inpPos == inputLine.length();
       }
       if(inpPos == inputLine.length() || !regex.matchWithChar(inputLine.charAt(inpPos))) return false;
       inpPos++;
