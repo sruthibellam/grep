@@ -28,6 +28,7 @@ public class Regex{
     }
 
     public int matchWithString(String s){
+        if(pattern.equals("^")) return 0;
         for(int i = 0; i < s.length(); i++){
             if(matchWithChar(s.charAt(i))) return i;
         }

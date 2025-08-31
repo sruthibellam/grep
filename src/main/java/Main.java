@@ -35,6 +35,12 @@ public class Main {
         } else {
           throw new RuntimeException("Pattern ends with a single backslash");
         }
+      } else if(currentChar == '^'){
+        if(i == 0){
+          regexList.add(new Regex("^"));
+        } else {
+          throw new RuntimeException("'^' can only appear at the start of the pattern");
+        }
       } else if(currentChar == '['){
         int closingIndex = pattern.indexOf(']', i);
         if(closingIndex != -1){
